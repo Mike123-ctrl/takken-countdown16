@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>株主総会タイムライン</title>
+<style>
+body{background:#0b0d12;color:#fff;font-family:sans-serif;margin:0;padding:20px}
+.wrap{max-width:900px;margin:auto}
+.card{background:#151922;border-radius:20px;padding:25px}
+h1{text-align:center}
+.big{font-size:90px;font-weight:bold;color:#7CFFB2;text-align:center}
+.sub{text-align:center;font-size:24px;margin-bottom:20px}
+.bar{height:28px;background:#333;border-radius:20px;overflow:hidden;margin:20px 0}
+.fill{height:100%;background:#7CFFB2;width:0%}
+.month{display:flex;align-items:center;margin:8px 0}
+.label{width:90px}
+.track{flex:1;height:18px;background:#222;border-radius:10px;overflow:hidden}
+.done{height:100%;background:#666}
+.footer{text-align:center;color:#bbb;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="card">
+<h1>株主総会まで</h1>
+<div id="weeks" class="big">0</div>
+<div id="days" class="sub">残り0日</div>
+
+<div class="bar"><div id="progress" class="fill"></div></div>
+
+<h2>総会までのタイムライン</h2>
+<div id="timeline"></div>
+
+<div class="footer">株主総会：2027年5月21日</div>
+</div>
+</div>
+
+<script>
+const startDate=new Date();
+const endDate=new Date("2027-05-21T10:00:00+09:00");
+
+function update(){
+ const now=new Date();
+ const total=endDate-startDate;
+ const remain=endDate-now;
+
+ const days=Math.max(0,Math.floor(remain/86400000));
+ const weeks=Math.ceil(days/7);
+
+ document.getElementById("weeks").textContent=weeks;
+ document.getElementById("days").textContent="残り "+days+" 日";
+
+ const elapsed=Math.min(100,Math.max(0,((total-remain)/total)*100));
+ document.getElementById("progress").style.width=elapsed+"%";
+}
+
+function buildTimeline(){
+ const area=document.getElementById("timeline");
+ const now=new Date();
+
+ let y=now.getFullYear();
+ let m=now.getMonth();
+
+ while(y<2027 || (y===2027 && m<=4)){
+   const monthStart=new Date(y,m,1);
+   const nextMonth=new Date(y,m+1,1);
+
+   const totalMonth=nextMonth-monthStart;
+   const passed=Math.max(0,Math.min(now-monthStart,totalMonth));
+   const pct=(passed/totalMonth)*100;
+
+   const row=document.createElement("div");
+   row.className="month";
+
+   row.innerHTML=
+   '<div class="label">'+y+'/'+String(m+1).padStart(2,"0")+'</div>'+
+   '<div class="track"><div class="done" style="width:'+pct+'%"></div></div>';
+
+   area.appendChild(row);
+
+   m++;
+   if(m>11){m=0;y++;}
+ }
+}
+
+update();
+buildTimeline();
+setInterval(update,60000);
+</script>
+</body>
+</html>
